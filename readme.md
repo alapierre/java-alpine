@@ -48,16 +48,25 @@ Only `amd64`
 
 
 ```
-trivy image lapierre/alpine:3
-2022-04-20T14:18:35.301+0200	INFO	Detected OS: alpine
-2022-04-20T14:18:35.301+0200	INFO	Detecting Alpine vulnerabilities...
-2022-04-20T14:18:35.302+0200	INFO	Number of language-specific files: 0
+trivy image lapierre/java-alpine:21
+2026-10-22T07:04:45+02:00	INFO	[vuln] Vulnerability scanning is enabled
+2026-10-22T07:04:45+02:00	INFO	[secret] Secret scanning is enabled
+2026-10-22T07:04:45+02:00	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-10-22T07:04:45+02:00	INFO	[secret] Please see https://trivy.dev/docs/v0.76/guide/scanner/secret#recommendation for faster secret detection
+2026-10-22T07:04:48+02:00	INFO	Detected OS	family="alpine" version="3.24.3"
+2026-10-22T07:04:48+02:00	INFO	[alpine] Detecting vulnerabilities...	os_version="3.24" repository="3.24" pkg_num=51
+2026-10-22T07:04:48+02:00	INFO	Number of language-specific files	num=0
 
-lapierre/alpine:3 (alpine 3.15.4)
-=================================
-Total: 0 (UNKNOWN: 0, LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0)
+Report Summary
 
-
+┌─────────────────────────────────────────┬────────┬─────────────────┬─────────┐
+│                 Target                  │  Type  │ Vulnerabilities │ Secrets │
+├─────────────────────────────────────────┼────────┼─────────────────┼─────────┤
+│ lapierre/java-alpine:21 (alpine 3.24.3) │ alpine │        0        │    -    │
+└─────────────────────────────────────────┴────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
 ```
 
 ## Java Build Pack memory calculator licence
