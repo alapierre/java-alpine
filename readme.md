@@ -49,13 +49,13 @@ Only `amd64`
 
 ```
 trivy image lapierre/java-alpine:21
-2026-10-22T07:04:45+02:00	INFO	[vuln] Vulnerability scanning is enabled
-2026-10-22T07:04:45+02:00	INFO	[secret] Secret scanning is enabled
-2026-10-22T07:04:45+02:00	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
-2026-10-22T07:04:45+02:00	INFO	[secret] Please see https://trivy.dev/docs/v0.76/guide/scanner/secret#recommendation for faster secret detection
-2026-10-22T07:04:48+02:00	INFO	Detected OS	family="alpine" version="3.24.3"
-2026-10-22T07:04:48+02:00	INFO	[alpine] Detecting vulnerabilities...	os_version="3.24" repository="3.24" pkg_num=51
-2026-10-22T07:04:48+02:00	INFO	Number of language-specific files	num=0
+2026-11-06T10:48:42+01:00	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-06T10:48:42+01:00	INFO	[secret] Secret scanning is enabled
+2026-11-06T10:48:42+01:00	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-11-06T10:48:42+01:00	INFO	[secret] Please see https://trivy.dev/docs/v0.76/guide/scanner/secret#recommendation for faster secret detection
+2026-11-06T10:48:45+01:00	INFO	Detected OS	family="alpine" version="3.24.3"
+2026-11-06T10:48:45+01:00	INFO	[alpine] Detecting vulnerabilities...	os_version="3.24" repository="3.24" pkg_num=51
+2026-11-06T10:48:45+01:00	INFO	Number of language-specific files	num=0
 
 Report Summary
 
@@ -67,6 +67,12 @@ Report Summary
 Legend:
 - '-': Not scanned
 - '0': Clean (no security findings detected)
+
+
+📣 Notices:
+  - Version 0.76.2 of Trivy is now available, current version is 0.76.1
+
+To suppress version checks, run Trivy scans with the --skip-version-check flag
 ```
 
 ## Java Build Pack memory calculator licence
