@@ -42,3 +42,4 @@ verify_after_signing "$IMAGE@$digest" "$CHANNEL" "$GITHUB_REPOSITORY"
 docker buildx imagetools create --tag "$IMAGE:$CHANNEL" "$IMAGE@$digest"
 [[ $(digest_of "$IMAGE:$CHANNEL") == "$digest" ]]
 echo "Published \`$IMAGE:$tag\` as \`$IMAGE:$CHANNEL\` at \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
+echo "release_$CHANNEL=$tag@$digest" >> "$GITHUB_OUTPUT"

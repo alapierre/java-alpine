@@ -32,12 +32,36 @@ run the workflow on `master`. Monitor the last successful run. GitHub may
 - Keep `DT_API_KEY` for Dependency-Track. After promotion, the workflow
   uploads CycloneDX reports under `java-alpine:<jdk>` and
   `java-alpine:<jdk>-arm64`, using the full release tag as the project version.
-  Upload errors fail the run after publication and do not roll back tags.
+  The separate `dependency-track` job converts copies of the reports to
+  CycloneDX 1.6 for Dependency-Track 4.13.6, validates the schema and checks
+  that component names, types, versions and PURLs match the original SBOMs.
+  A successful upload means the server accepted the report for processing.
+  If it fails, retry the failed job while the reports are available. This
+  leaves the published images, GitHub releases and original SBOMs intact.
 - Protect `master` and review workflow and script changes. The publish job
   gets a GitHub OIDC token and signs through public Sigstore. No private
   signing key or Sigstore account is required. Signing records are public.
 - Optionally configure [Docker Hub tag immutability](https://docs.docker.com/docker-hub/repos/manage/hub-images/immutable-tags/)
   for `^[0-9][0-9a-z._-]*-b[0-9]+\.[0-9]+$` only. Keep the aliases mutable.
+
+## GitHub Releases
+
+Each promoted JDK gets its own [release](https://github.com/alapierre/java-alpine/releases).
+Parallel JDK builds do not compete for GitHub's Latest label. A failure in a
+different channel or a later Dependency-Track upload does not block the release
+of an image that was already promoted.
+
+The release uses the full Docker image tag and targets the exact build commit.
+Its notes include the image and base digests, verification commands, scan
+summary and links to the source and build. Assets include the OCI index and
+per-platform CycloneDX SBOMs and Trivy JSON reports.
+
+Only the GitHub release job gets `contents: write` through the built-in
+`GITHUB_TOKEN`. Allow it to create version tags if repository rules restrict
+tag creation. The automated Git tag has no personal GPG signature. Use Cosign
+to verify the image. If release creation fails, rerun the failed release job
+while the reports are still available. A matching draft can be completed.
+A published release is left unchanged.
 
 ## Release checks and verification
 

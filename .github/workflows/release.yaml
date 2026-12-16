@@ -105,6 +105,11 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      release_11: ${{ steps.promote.outputs.release_11 }}
+      release_17: ${{ steps.promote.outputs.release_17 }}
+      release_21: ${{ steps.promote.outputs.release_21 }}
+      release_25: ${{ steps.promote.outputs.release_25 }}
     strategy:
       fail-fast: false
       matrix:
@@ -124,15 +129,89 @@ jobs:
           name: candidate-${{ matrix.channel }}
           path: candidate
       - name: Publish by digest, sign, verify and update aliases
+        id: promote
         env:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
           DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
         run: bash .github/scripts/publish.sh
+
+  dependency-track:
+    needs: [plan, publish]
+    # Run only for channels that have been promoted, even if a sibling failed.
+    if: >-
+      !cancelled() &&
+      (needs.publish.result == 'success' || needs.publish.result == 'failure') &&
+      github.repository == 'alapierre/java-alpine' &&
+      github.ref == 'refs/heads/master' &&
+      github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: ${{ fromJSON(needs.plan.outputs.channels) }}
+    env:
+      CHANNEL: ${{ matrix.channel }}
+      PUBLISHED: ${{ needs.publish.outputs[format('release_{0}', matrix.channel)] }}
+    steps:
+      - name: Check publication output
+        if: env.PUBLISHED == '' && needs.publish.result == 'success'
+        run: exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.PUBLISHED != ''
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.PUBLISHED != ''
         with:
           name: reports-${{ matrix.channel }}
           path: reports
+      - name: Convert and validate CycloneDX 1.6 for Dependency-Track
+        if: env.PUBLISHED != ''
+        run: bash .github/scripts/prepare-dtrack.sh
       - name: Upload released SBOMs to Dependency-Track
+        if: env.PUBLISHED != ''
         env:
           DT_API_KEY: ${{ secrets.DT_API_KEY }}
         run: bash .github/scripts/dependency-track.sh
+
+  github-release:
+    needs: [plan, publish]
+    # A different channel may have failed.
+    if: >-
+      !cancelled() &&
+      (needs.publish.result == 'success' || needs.publish.result == 'failure') &&
+      github.repository == 'alapierre/java-alpine' &&
+      github.ref == 'refs/heads/master' &&
+      github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: ${{ fromJSON(needs.plan.outputs.channels) }}
+    env:
+      CHANNEL: ${{ matrix.channel }}
+      PUBLISHED: ${{ needs.publish.outputs[format('release_{0}', matrix.channel)] }}
+    steps:
+      - name: Check publication output
+        if: env.PUBLISHED == '' && needs.publish.result == 'success'
+        run: exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.PUBLISHED != ''
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.PUBLISHED != ''
+        with:
+          name: reports-${{ matrix.channel }}
+          path: reports
+      - name: Create GitHub release with SBOMs and scan reports
+        if: env.PUBLISHED != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/github-release.sh
