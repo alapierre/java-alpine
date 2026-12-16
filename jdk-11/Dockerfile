@@ -1,12 +1,13 @@
-FROM lapierre/alpine:3
+ARG BASE_IMAGE=lapierre/alpine:3
+FROM ${BASE_IMAGE}
 
-MAINTAINER Adrian Lapierre <al@alapierre.io>
+LABEL maintainer="Adrian Lapierre <al@alapierre.io>"
 
-RUN apk add --no-cache java-cacerts fontconfig ttf-dejavu \
-    && apk --no-cache add libx11 --repository=https://dl-cdn.alpinelinux.org/alpine/edge/testing \
-    && apk add --no-cache --upgrade openjdk11-jdk \
-    && apk add --no-cache -u libpng --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main
+ARG JAVA_VERSION
+RUN apk upgrade --no-cache \
+    && apk add --no-cache java-cacerts fontconfig ttf-dejavu libx11 \
+        "openjdk11-jdk${JAVA_VERSION:+=$JAVA_VERSION}"
 
-ADD run-java.sh wait-for.sh /
+COPY run-java.sh wait-for.sh /
 
 CMD ["sh"]
