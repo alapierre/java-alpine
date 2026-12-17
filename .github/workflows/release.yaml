@@ -32,6 +32,7 @@ jobs:
     outputs:
       base: ${{ steps.plan.outputs.base }}
       channels: ${{ steps.plan.outputs.channels }}
+      reasons: ${{ steps.plan.outputs.reasons }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -213,5 +214,6 @@ jobs:
       - name: Create GitHub release with SBOMs and scan reports
         if: env.PUBLISHED != ''
         env:
+          RELEASE_REASON: ${{ fromJSON(needs.plan.outputs.reasons)[matrix.channel] }}
           GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/github-release.sh

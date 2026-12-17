@@ -52,7 +52,10 @@ different channel or a later Dependency-Track upload does not block the release
 of an image that was already promoted.
 
 The release uses the full Docker image tag and targets the exact build commit.
-Its notes include the image and base digests, verification commands, scan
+The release reason records what triggered the build for this channel.
+For APK updates it lists up to five available upgrades on the first platform
+with updates. A base or source change triggers a build before the APK check.
+The notes also include the image and base digests, verification commands, scan
 summary and links to the source and build. Assets include the OCI index and
 per-platform CycloneDX SBOMs and Trivy JSON reports.
 
