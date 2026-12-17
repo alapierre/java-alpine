@@ -25,7 +25,7 @@ apk_reason() {
 }
 
 plan_channel() {
-    local channel=$1 current index previous_base revision platform updates
+    local channel=$1 current index previous_base revision platform manifest_digest updates
     case "$GITHUB_EVENT_NAME" in
         push) reason="Push to \`master\`"; return ;;
         workflow_dispatch) reason="Manual rebuild"; return ;;
@@ -54,7 +54,8 @@ plan_channel() {
 
     # Only run package checks inside a previously verified release.
     for platform in ${PLATFORMS//,/ }; do
-        updates=$(docker run --rm --platform "$platform" --pull=always "$current" sh -ec '
+        manifest_digest=$(platform_digest "$platform" <<< "$index")
+        updates=$(docker run --rm --platform "$platform" --pull=always "$IMAGE@$manifest_digest" sh -ec '
             apk update >/dev/null
             apk version -l "<"
         ' | awk '$2 == "<" {print}')

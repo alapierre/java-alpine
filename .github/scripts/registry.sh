@@ -13,3 +13,16 @@ verify_release() {
         --certificate-identity "https://github.com/$repository/.github/workflows/release.yaml@refs/heads/master" \
         -a "channel=$expected" "$ref" >/dev/null
 }
+
+# Pull each platform by its own manifest. Docker's classic image store cannot
+# associate the same index digest with multiple local images.
+platform_digest() {
+    jq -er --arg platform "$1" '
+        [.manifests[]
+         | select(.platform | [.os, .architecture, (.variant // empty)] | join("/") == $platform)
+         | .digest]
+        | if length != 1 then error("Expected one manifest for \($platform)")
+          elif (.[0] | test("^sha256:[0-9a-f]{64}$")) then .[0]
+          else error("Invalid manifest digest for \($platform)") end
+    '
+}
